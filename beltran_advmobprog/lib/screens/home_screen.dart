@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../widgets/custom_text.dart';
+import 'cart_screen.dart';
 import 'product_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -13,6 +14,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int _selectedIndex = 0;
+  bool _cartOpened = false;
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +25,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ? Image.asset('assets/images/nubdexchange_logo.png',
                 height: 36.h, semanticLabel: 'NU BD Exchange')
             : CustomText(
-                text: _selectedIndex == 1 ? 'Chat' : 'Profile',
+                text: _selectedIndex == 1 ? 'Cart' : 'Profile',
                 fontSize: 20.sp),
         actions: [
           IconButton(
@@ -35,10 +37,10 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       body: IndexedStack(
         index: _selectedIndex,
-        children: const [
-          ProductScreen(),
-          Center(child: Text('No conversations yet.')),
-          Center(
+        children: [
+          const ProductScreen(),
+          if (_cartOpened) const CartScreen() else const SizedBox.shrink(),
+          const Center(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -50,14 +52,33 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ],
       ),
+      // Enhancement 2: Move chat to a FAB and hide it on the cart tab.
+      floatingActionButton: _selectedIndex == 1
+          ? null
+          : FloatingActionButton(
+              tooltip: 'Chat',
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (context) => Scaffold(
+                    appBar: AppBar(title: const Text('Chat')),
+                    body: const Center(child: Text('No conversations yet.')),
+                  ),
+                ),
+              ),
+              child: const Icon(Icons.chat),
+            ),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _selectedIndex,
         showSelectedLabels: false,
         showUnselectedLabels: false,
-        onTap: (index) => setState(() => _selectedIndex = index),
+        onTap: (index) => setState(() {
+          _selectedIndex = index;
+          if (index == 1) _cartOpened = true;
+        }),
         items: const [
           BottomNavigationBarItem(icon: Icon(Icons.shop_2), label: 'Shop'),
-          BottomNavigationBarItem(icon: Icon(Icons.chat), label: 'Chat'),
+          BottomNavigationBarItem(
+              icon: Icon(Icons.shopping_cart), label: 'Cart'),
           BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Profile'),
         ],
       ),
