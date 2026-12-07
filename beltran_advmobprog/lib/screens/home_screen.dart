@@ -18,15 +18,24 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isCartTab = _selectedIndex == 1;
     return Scaffold(
       appBar: AppBar(
         elevation: 2,
+        backgroundColor: isCartTab ? const Color(0xFF35418B) : null,
+        foregroundColor: isCartTab ? Colors.white : null,
+        titleTextStyle: isCartTab
+            ? Theme.of(context)
+                .textTheme
+                .titleLarge
+                ?.copyWith(color: Colors.white)
+            : null,
+        actionsIconTheme:
+            isCartTab ? const IconThemeData(color: Colors.white) : null,
         title: _selectedIndex == 0
             ? Image.asset('assets/images/nubdexchange_logo.png',
                 height: 36.h, semanticLabel: 'NU BD Exchange')
-            : CustomText(
-                text: _selectedIndex == 1 ? 'Cart' : 'Profile',
-                fontSize: 20.sp),
+            : CustomText(text: isCartTab ? 'Cart' : 'Profile', fontSize: 20.sp),
         actions: [
           IconButton(
             tooltip: 'Settings',

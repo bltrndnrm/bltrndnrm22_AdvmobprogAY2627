@@ -148,7 +148,8 @@ class _CartScreenState extends State<CartScreen> {
               ),
             ListTile(
               title: const Text('Subtotal'),
-              trailing: Text('\$${subtotal.toStringAsFixed(2)}'),
+              trailing:
+                  Text('\$${subtotal.toStringAsFixed(2)}', style: priceStyle),
             ),
             FilledButton(
               style: yellowButtonStyle.copyWith(
