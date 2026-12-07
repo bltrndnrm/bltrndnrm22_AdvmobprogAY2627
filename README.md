@@ -13,7 +13,7 @@ Lab Activity 1 introduced ephemeral state with a counter and shared app state wi
 
 The cart follows the app's existing models, services, providers, screens, and widgets structure. `Cart` and `CartProduct` map the API response into Dart objects. `CartService` handles HTTP and JSON decoding. `CartProvider` shares the selected user's cart changes between the product details and cart screens. `CartScreen` displays the products, quantities, and subtotal. Tapping a cart item uses its product ID to load the full `Product` and open the same `ProductDetailsScreen` used by the shop.
 
-`getById(cartId)` calls `GET /carts/{cartId}` and reads a single cart object. `getByUserId(userId)` calls `GET /carts/user/{userId}` and reads the list under the `carts` key. This activity uses DummyJSON's demo user 5 and shows the first cart for that user. The cart tab hides the floating chat button, which opens Chat from Shop or Profile.
+`getById(cartId)` calls `GET /carts/{cartId}` and reads a single cart object. `getByUserId(userId)` calls `GET /carts/user/{userId}` and reads the list under the `carts` key. This activity uses DummyJSON's demo user 1 and shows the first cart for that user. Its products match the PDF sample. The cart tab hides the floating chat button, which opens Chat from Shop or Profile.
 
 Add to cart sends the demo user ID, selected product ID, and quantity to `POST /carts/add`. DummyJSON simulates the request. The provider applies a successful addition to the current app session, along with quantity changes made in the cart.
 

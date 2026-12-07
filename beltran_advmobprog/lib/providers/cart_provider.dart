@@ -4,7 +4,7 @@ import '../models/cart.dart';
 import '../services/cart_service.dart';
 
 class CartProvider extends ChangeNotifier {
-  static const userId = 5;
+  static const userId = 1;
   final _service = CartService();
   final _addedProducts = <int, CartProduct>{};
   final _quantityChanges = <int, int>{};
