@@ -30,6 +30,18 @@ class _CartScreenState extends State<CartScreen> {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<CartProvider>();
+    final colors = Theme.of(context).colorScheme;
+    const cartYellow = Color(0xFFFFC323);
+    final priceStyle = TextStyle(
+      color: colors.brightness == Brightness.dark
+          ? cartYellow
+          : const Color(0xFF8B5C00),
+      fontWeight: FontWeight.bold,
+    );
+    final yellowButtonStyle = FilledButton.styleFrom(
+      backgroundColor: cartYellow,
+      foregroundColor: const Color(0xFF211700),
+    );
     return FutureBuilder<Cart?>(
       future: _cart,
       builder: (context, snapshot) {
@@ -71,32 +83,66 @@ class _CartScreenState extends State<CartScreen> {
             for (final item in products)
               Card(
                 margin: const EdgeInsets.only(bottom: 12),
-                child: ListTile(
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
                   onTap: () => _openProduct(item.id),
-                  leading: SizedBox(
-                    width: 56,
-                    child: ProductImage(url: item.thumbnail),
-                  ),
-                  title: Text(item.title),
-                  subtitle: Text(
-                    '\$${item.price.toStringAsFixed(2)} each\n'
-                    '${item.discountPercentage.toStringAsFixed(1)}% off',
-                  ),
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      IconButton(
-                        tooltip: 'Decrease quantity',
-                        onPressed: () => provider.changeQuantity(item.id, -1),
-                        icon: const Icon(Icons.remove),
-                      ),
-                      Text('${provider.quantity(cart, item.id)}'),
-                      IconButton(
-                        tooltip: 'Increase quantity',
-                        onPressed: () => provider.changeQuantity(item.id, 1),
-                        icon: const Icon(Icons.add),
-                      ),
-                    ],
+                  child: Padding(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    child: Row(
+                      children: [
+                        SizedBox(
+                          width: 64,
+                          height: 72,
+                          child: ProductImage(url: item.thumbnail),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(item.title,
+                                  style: const TextStyle(
+                                      fontWeight: FontWeight.bold)),
+                              Text('\$${item.price.toStringAsFixed(2)}',
+                                  style: priceStyle),
+                              Text(
+                                '${item.discountPercentage.toStringAsFixed(1)}% off'
+                                ' · \$${(item.price * provider.quantity(cart, item.id)).toStringAsFixed(2)} total',
+                              ),
+                            ],
+                          ),
+                        ),
+                        Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            IconButton.filled(
+                              style: yellowButtonStyle.copyWith(
+                                shape: WidgetStatePropertyAll(
+                                    RoundedRectangleBorder(
+                                        borderRadius:
+                                            BorderRadius.circular(10))),
+                              ),
+                              tooltip: 'Increase quantity',
+                              onPressed: () =>
+                                  provider.changeQuantity(item.id, 1),
+                              icon: const Icon(Icons.add, size: 18),
+                            ),
+                            Text('${provider.quantity(cart, item.id)}'),
+                            IconButton.filledTonal(
+                              style: IconButton.styleFrom(
+                                shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(10)),
+                              ),
+                              tooltip: 'Decrease quantity',
+                              onPressed: () =>
+                                  provider.changeQuantity(item.id, -1),
+                              icon: const Icon(Icons.remove, size: 18),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -105,6 +151,11 @@ class _CartScreenState extends State<CartScreen> {
               trailing: Text('\$${subtotal.toStringAsFixed(2)}'),
             ),
             FilledButton(
+              style: yellowButtonStyle.copyWith(
+                minimumSize: const WidgetStatePropertyAll(Size(0, 52)),
+                shape: WidgetStatePropertyAll(RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14))),
+              ),
               onPressed: () => showDialog<void>(
                 context: context,
                 builder: (context) => AlertDialog(
